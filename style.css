@@ -139,7 +139,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
   body.carded #vTitle, body.carded #vText, body.carded #stats, body.carded .note { display: none !important; }
   #cardText { margin-top: 8px; line-height: 1.5; } #cardFacts { margin-top: 10px; } #card .act { margin-top: 12px; }
   #cardTitle { font-size: 25px; } #cardFacts { grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline; } #cardFacts dd { margin: 0; }
-  #marks b { font-size: 17px; } #marks span { font-size: 12px; } #marks .h { margin-top: 1px; } #marks .v { margin: -17px 0 0 6px; } #marks .a, #marks .t { margin-top: -39px; }
+  #marks b { font-size: 17px; } #marks span { font-size: 12px; } #marks .h { margin-top: 3px; } #marks .h b, #marks .h span { display: inline; } #marks .h span { margin-inline-start: 6px; } #marks .v { margin: -17px 0 0 6px; } #marks .a, #marks .t { margin-top: -39px; }
   #caption { right: 22px; bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 560px) and (max-width: 899px) and (min-height: 561px) { .legend { flex-wrap: wrap; justify-content: center; } }
