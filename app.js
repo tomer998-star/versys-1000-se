@@ -158,7 +158,7 @@ function plot() { const c = $('plot'); if (!c) return; const x = c.getContext('2
 function shift(g) { if (set.gear !== g) { set.gear = g; rpmV *= g ? .72 : 1; snd.tick(900, .1); } } function modeStats() { const m = MODES[set.mode]; put('mt', m[3]); put('mp', m[4]); put('ms', m[5]); }
 let auto = null;
 function go(id, opt = {}) {
-  if (!SCENE[id] && id !== 'tour') id = 'whole'; if (tour && id !== 'tour') endTour(); const old = view; view = id; auto = null; sel = -1; solo = false; hover = -1; $('card').hidden = true; idle = 0; darkT = 0; nightT = 0; roadT = 0; ringT = 0; document.body.dataset.view = id; [...$('tabs').children].forEach(b => { const on = b.dataset.v === id; b.setAttribute('aria-current', on ? 'page' : 'false'); if (on && !opt.quiet) { const q = $('tabs'), d = b.offsetLeft - (q.clientWidth - b.offsetWidth) / 2; q.scrollTo({ left: d, behavior: calm ? 'auto' : 'smooth' }); } });
+  rest(); if (!SCENE[id] && id !== 'tour') id = 'whole'; if (tour && id !== 'tour') endTour(); const old = view; view = id; auto = null; sel = -1; solo = false; hover = -1; $('card').hidden = true; idle = 0; darkT = 0; nightT = 0; roadT = 0; ringT = 0; document.body.dataset.view = id; [...$('tabs').children].forEach(b => { const on = b.dataset.v === id; b.setAttribute('aria-current', on ? 'page' : 'false'); if (on && !opt.quiet) { const q = $('tabs'), d = b.offsetLeft - (q.clientWidth - b.offsetWidth) / 2; q.scrollTo({ left: d, behavior: calm ? 'auto' : 'smooth' }); } });
   if (id === 'tour') { startTour(); return; } const sc = SCENE[id], v = VIEWS.find(q => q[0] === id); $('vTitle').textContent = v[2]; $('vText').textContent = v[3]; sc.enter?.(); $('ctl').replaceChildren(...sc.ctl()); $('stats').replaceChildren(...(sc.stats ? sc.stats().map(([a, b, i]) => { const d = stat(i || '', a); d.lastChild.textContent = b; if (!i) d.lastChild.removeAttribute('id'); return d; }) : [])); sc.after?.(); marks.replaceChildren(); targets(); if (old === 'tour' || !old) { ease = 1; } frame(sc.cam(), opt.st || .55); if (location.hash.slice(1) !== id && !opt.quiet) { try { history.replaceState(null, '', '#' + id); } catch { /* framed pages may refuse */ } } wake();
 }
 
@@ -198,12 +198,27 @@ function focus(i) { const p = P[i], c = worldCen(i), r = max(.03, p.r / 1000); f
 addEventListener('keydown', e => { if (!ready || e.target.closest?.('input')) { if (e.key !== 'Escape') return; } const s = .16; let hit = true; if (e.key === 'Escape') { if (tour) go('whole'); else select(-1); } else if (tour || e.target.closest?.('button')) hit = false; else if (e.key === 'ArrowLeft') goal.yaw += s; else if (e.key === 'ArrowRight') goal.yaw -= s; else if (e.key === 'ArrowUp') goal.pitch += s * .6; else if (e.key === 'ArrowDown') goal.pitch -= s * .6; else if (e.key === '+' || e.key === '=') goal.dist *= .86; else if (e.key === '-') goal.dist *= 1.16; else hit = false; if (hit) { e.preventDefault(); idle = 0; easeT = .16; ease = min(ease, .2); limit(); wake(); } });
 
 // ---------- size, quality, loop
-const snd = new Engine4(); const LEVELS = touch || (devicePixelRatio || 1) > 1.4 ? [1, .82, .67, .55, .45] : [1.4, 1, .82, .67, .55]; let lv = 0, q = LEVELS[0], slowN = 0, frames = 0, acc = 0, last = 0;
+const snd = new Engine4(); const LEVELS = touch || (devicePixelRatio || 1) > 1.4 ? [1, .82, .67, .55, .45, .45, .36, .3] : [1.4, 1, .82, .67, .55, .55, .45, .36]; let lv = 0, q = LEVELS[0], last = 0;
+const save = () => { rd.refl = lv > 2 ? 0 : 1; rd.aa = lv < 5; }; // slow machines lose the reflection first and smooth edges last
 function resize() { W = max(1, innerWidth); H = max(1, innerHeight); const cap = touch ? 1.9e6 : 3.8e6; dpr = min(devicePixelRatio || 1, 2) * q; dpr *= min(1, sqrt(cap / (W * H * dpr * dpr))); const w = max(2, round(W * dpr)), h = max(2, round(H * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (rd) rd.size(w, h); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); wake(); }
-let rz = 0; addEventListener('resize', () => { resize(); clearTimeout(rz); rz = setTimeout(() => { if (view && view !== 'tour' && SCENE[view]) frame(SCENE[view].cam(), .2); }, 120); });
-function loop(now) { requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = min(.05, max(.001, raw)); last = now; if (!ready || document.hidden || lost) return; if (auto) { auto.t += dt; if (auto.f(auto.t)) auto = null; wake(); } step(dt); if (view !== 'tour') SCENE[view]?.tick?.(); if (dirty > 0) { dirty--; draw(); overlay(); if (raw < .2) { acc += raw; if (++frames >= 40) { const f = acc / frames; frames = 0; acc = 0; if (f > .027 && lv < LEVELS.length - 1) { if (++slowN > 1) { slowN = 0; lv++; if (lv > 2) rd.refl = 0; q = LEVELS[lv]; resize(); } } else slowN = 0; } } } }
+let rz = 0; addEventListener('resize', () => { resize(); rest(); clearTimeout(rz); rz = setTimeout(() => { if (view && view !== 'tour' && SCENE[view]) frame(SCENE[view].cam(), .2); }, 120); });
+// Quality follows speed. About one second of drawing decides, by its middle frame, so every slow frame counts and a single hitch does not. A very slow phone skips
+// straight to a level it can carry. If a drop brings no speed (battery saver, a 30 frames cap, a busy processor) the old level comes back. Nothing is measured right
+// after a load, a view switch, a resize or a return to the tab.
+let drew = false, fr = [], sum = 0, skip = 2, quiet = 0, mild = 0, tried = null, stuck = 0;
+const rest = keep => { fr = []; sum = 0; mild = 0; skip = 2; quiet = performance.now() + 400; if (keep !== true) tried = null; };
+function level(n) { lv = n; q = LEVELS[n]; save(); resize(); rest(true); }
+function pace(raw, now) {
+  if (skip > 0 || now < quiet) { skip--; return; } fr.push(raw); sum += min(raw, 1); if (sum < 1 || fr.length < 3) return;
+  const mid = fr.sort((a, b) => a - b)[fr.length >> 1]; fr = []; sum = 0;
+  if (tried) { const [from, was] = tried; tried = null; if (mid > .027 && mid > was * .9) { stuck = mid; level(from); return; } }
+  if (mid <= max(lv < 3 ? .027 : .042, stuck * 1.4)) { mild = 0; return; } /* once small, sharpness beats the last few frames */ if (lv === LEVELS.length - 1 || (mid < .04 && ++mild < 2)) return;
+  const want = q * sqrt(.03 / mid) + .03; let n = lv + 1; while (n < LEVELS.length - 1 && LEVELS[n] > want) n++; tried = [lv, mid]; level(n);
+}
+document.addEventListener('visibilitychange', rest);
+function loop(now) { requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = min(.05, max(.001, raw)), after = drew; last = now; drew = false; if (!ready || document.hidden || lost) return; if (auto) { auto.t += dt; if (auto.f(auto.t)) auto = null; wake(); } step(dt); if (view !== 'tour') SCENE[view]?.tick?.(); if (after) pace(raw, now); /* before drawing: a resized canvas is empty */ if (dirty > 0) { dirty--; draw(); overlay(); drew = true; } }
 let lost = false; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }); cv.addEventListener('webglcontextrestored', () => { lost = false; setup(); });
-let atlas, floorMap; function setup() { rd = new Renderer(cv, touch); rd.init(D, atlas.canvas, atlas.table, floorMap); resize(); rd.size(cv.width, cv.height); if (set.paint !== 'green') paint(set.paint); dashKey = ''; dashAge = 9; wake(); }
+let atlas, floorMap; function setup() { rd = new Renderer(cv, touch); save(); rd.init(D, atlas.canvas, atlas.table, floorMap); resize(); rd.size(cv.width, cv.height); if (set.paint !== 'green') paint(set.paint); dashKey = ''; dashAge = 9; wake(); }
 
 // ---------- start
 const bar = f => { $('loadBar').style.transform = `scaleX(${clamp(f)})`; };
