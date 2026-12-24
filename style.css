@@ -1,7 +1,7 @@
 /* Versys viewer: page furniture around a full-screen 3D view. Right-to-left, one docked control bar. */
-:root { color-scheme: light; --bg: #d9dcde; --ink: #121517; --dim: #454c50; --soft: #22282b; --lime: #3c8f12; --panel: rgba(250, 251, 251, .84); --panel2: rgba(250, 251, 251, .97); --lift: rgba(18, 21, 23, .10); --on: #ffffff; --track: rgba(18, 21, 23, .22); --shade: 222, 225, 227; --shade1: .62; --shade2: .30; --line: #1d2326; --top: 0%; --pad: 28px; --font: "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif; }
-body[data-view="lean"] { color-scheme: dark; --bg: #0c0d0f; --ink: #f2f4f1; --dim: #b4babb; --soft: #d5dad9; --lime: #a9ea35; --panel: rgba(20, 22, 24, .78); --panel2: rgba(20, 22, 24, .95); --lift: rgba(255, 255, 255, .12); --on: #101214; --track: rgba(255, 255, 255, .25); --shade: 12, 13, 15; --shade1: .62; --shade2: .34; --line: #dfe4e2; }
-body[data-view="bolt"], body[data-view="cockpit"] { --shade1: .90; --shade2: .72; --top: 62%; }
+:root { color-scheme: light; --bg: #d9dcde; --ink: #121517; --dim: #454c50; --soft: #22282b; --lime: #3c8f12; --panel: rgba(250, 251, 251, .84); --panel2: rgba(250, 251, 251, .97); --lift: rgba(18, 21, 23, .10); --on: #ffffff; --track: rgba(18, 21, 23, .22); --shade: 222, 225, 227; --shade1: .62; --line: #1d2326; --top: 0%; --pad: 28px; --font: "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif; }
+body[data-view="lean"] { color-scheme: dark; --bg: #0c0d0f; --ink: #f2f4f1; --dim: #b4babb; --soft: #d5dad9; --lime: #a9ea35; --panel: rgba(20, 22, 24, .78); --panel2: rgba(20, 22, 24, .95); --lift: rgba(255, 255, 255, .12); --on: #101214; --track: rgba(255, 255, 255, .25); --shade: 12, 13, 15; --shade1: .62; --line: #dfe4e2; }
+body[data-view="bolt"], body[data-view="cockpit"] { --shade1: .90; --top: 62%; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); }
 body { font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
@@ -16,9 +16,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outl
 #lines path { fill: none; stroke: var(--line); stroke-width: 1.2; }
 #lines circle { fill: var(--lime); }
 
-/* what this view shows; a soft shade keeps the words readable over bright metal */
-body::after { content: ""; position: fixed; inset: 0 0 0 auto; width: 480px; pointer-events: none; background: linear-gradient(to left, rgba(var(--shade), var(--shade1)), rgba(var(--shade), var(--shade2)) 45%, transparent); transition: opacity .6s; }
-.touring::after { opacity: 0; }
+/* what this view shows; the soft shade behind the words is drawn with the picture (app.js: veil) */
 #about, #dock, #tools, #card, #tip, #caption, #skip, #bar, #load { z-index: 2; }
 #about { position: fixed; top: calc(24px + env(safe-area-inset-top)); right: calc(var(--pad) + env(safe-area-inset-right)); width: 300px; pointer-events: none; transition: opacity .5s; }
 #about h1 { font-size: 40px; letter-spacing: -.01em; direction: ltr; text-align: right; }
@@ -118,7 +116,6 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
 
 @media (max-width: 899px) {
   :root { --pad: 18px; }
-  body::after { inset: 0 0 auto 0; width: auto; height: 250px; background: linear-gradient(to bottom, rgba(var(--shade), var(--shade1)) var(--top), transparent); }
   #about { top: calc(14px + env(safe-area-inset-top)); width: auto; left: 18px; }
   #about h1 { font-size: 27px; } #about .sub { font-size: 13px; margin-top: 1px; } #about h2 { font-size: 22px; margin-top: 14px; }
   #vText { font-size: 15px; line-height: 1.45; margin-top: 4px; }
@@ -140,7 +137,6 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
   #caption { right: 22px; bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 560px) and (min-width: 560px) { /* phone held sideways: words on the right, model on the left */
-  body::after { inset: 0 0 0 auto; width: 300px; height: auto; background: linear-gradient(to left, rgba(var(--shade), var(--shade1)), transparent); }
   #about { top: calc(8px + env(safe-area-inset-top)); width: 216px; left: auto; right: calc(14px + env(safe-area-inset-right)); } #about h1 { font-size: 22px; } #about .sub, .note { display: none !important; }
   #about h2 { margin-top: 6px; font-size: 18px; } #vText { font-size: 13px; line-height: 1.38; margin-top: 3px; } #stats { margin-top: 6px; grid-auto-flow: row; justify-content: stretch; gap: 0; } #stats div { flex-direction: row; gap: 8px; } #stats dd { font-size: 15px; } #stats dt { font-size: 12.5px; }
   #card { left: calc(8px + env(safe-area-inset-left)); right: auto; width: 286px; top: 8px; bottom: 8px; max-height: none; padding: 14px 18px; }
