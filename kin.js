@@ -29,7 +29,7 @@ class Machine {
       for (const w of ['I', 'E']) { const s = w === 'I' ? -1 : 1, l = lift(deg, i, w), u = [EB[0] * s * sin(VAL) + EA[0] * cos(VAL), 0, EB[2] * s * sin(VAL) + EA[2] * cos(VAL)]; J['v' + i + w] = T(-u[0] * l, 0, -u[2] * l); const c = EE(s * 17, CYL[i], 171); J['vs' + i + w] = S(u, (42 - l) / 42, v3.mad(c, u, 56)); } }
     J.camI = R(Y, th / 2, EE(-47, 0, 287)); J.camE = R(Y, th / 2, EE(47, 0, 287)); J.bal = R(Y, -2 * th, BALC); J.clu = R(Y, k.inA, INS); J.in = J.clu; J.out = R(Y, k.outA, OUS);
     for (let i = 0; i < 4; i++) J['go' + i] = R(Y, -k.inA * GEAR[i][0] / GEAR[i][1], OUS); for (const i of [4, 5]) J['gi' + i] = R(Y, -k.outA * GEAR[i][1] / GEAR[i][0], INS);
-    J.needle = R(DN, this.needleAngle(k.rpm), v3.add(DM, [0, 52, 0])); J.fanL = R(FANX, k.fan, [1133.5, 84, 665.4]); J.fanR = R(FANX, k.fan, [1133.5, -84, 665.4]);
+    J.needle = R(DN, this.needleAngle(k.rpm), v3.add(DM, [0, 52, 0])); J.fan = R(FANX, k.fan, [1133.5, 0, 665.4]);
     return J;
   }
   needleAngle(rpm) { return NEEDLE0 + rpm / 1000 * NEEDLE1; }
