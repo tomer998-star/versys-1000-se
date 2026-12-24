@@ -156,3 +156,23 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
 }
 @media (min-width: 900px) and (max-width: 1180px) { #about { width: 250px; } #about h1 { font-size: 34px; } #card { width: 290px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* an open part card stands in for the control bar, which must not look out from behind it */
+@media (max-width: 899px) and (min-height: 561px), (max-width: 559px) { body.carded #dock { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; } }
+/* upright phones: all ten views in two rows, so that none is hidden beyond the edge; short controls share a row */
+@media (max-width: 559px) and (orientation: portrait) {
+  #tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; overflow: visible; }
+  #tabs button { padding: 0; min-width: 0; }
+  #ctl { flex-flow: row wrap; justify-content: space-between; align-items: center; } #ctl > * { flex: 1 1 100%; min-width: 0; }
+  [data-view="whole"] #ctl > .chips { flex: 0 1 auto; } [data-view="whole"] #ctl > .sl { order: 1; } .two .more { display: none; }
+  .plot { display: contents !important; } #plot { order: 1; flex: 1 1 84px !important; width: 84px; height: 40px; margin-inline-start: 12px; } .plot .key { order: 3; flex: 0 0 auto; font-size: 12.5px; }
+  [data-view="ride"] #ctl > .chips { flex: 0 1 auto; order: 4; } [data-view="ride"] #ctl > .chips:nth-child(1) { order: 0; } [data-view="ride"] #ctl > .chips:nth-child(2) { order: 2; } [data-view="ride"] #ctl > .chips:nth-child(3) { flex: 1 1 100%; }
+  #stats { gap: 8px; } #stats dt { white-space: nowrap; }
+}
+@media (max-width: 559px) and (orientation: portrait) and (max-height: 700px) { #tabs button { min-height: 40px; } }
+@media (max-width: 559px) and (orientation: portrait) and (max-height: 610px) { .note span { display: none; } }
+@media (max-width: 379px) and (orientation: portrait) { #stats { gap: 6px; } #stats dt { font-size: 12px; font-stretch: 88%; } }
+@media (max-width: 349px) and (orientation: portrait) { /* small phone, or a phone set to large display */
+  #about h2 { font-size: 19px; margin-top: 8px; } #stats { margin-top: 8px; gap: 4px; } #stats dt { white-space: normal; } #stats dd { font-size: 16px; }
+  #ctl .chips:not(.gears) button { padding: 0 8px; } .plot .key { font-size: 12px; } #plot { margin-inline-start: 6px; }
+}
