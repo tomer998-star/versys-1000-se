@@ -22,6 +22,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outl
 #about h1 { font-size: 40px; letter-spacing: -.01em; direction: ltr; text-align: right; }
 #about .sub { color: var(--dim); font-size: 14px; margin-top: 4px; }
 #about h2 { font-size: 27px; margin-top: 34px; }
+#vTitle, #vText, #stats { transition: opacity .35s; } body.near #vTitle, body.near #vText, body.near #stats, body.near .note { opacity: 0; }
 #vText { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: var(--soft); text-wrap: pretty; }
 #stats { margin-top: 20px; display: grid; gap: 7px; }
 #stats div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
@@ -131,12 +132,16 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
   .strokes { justify-content: space-between; min-height: 44px; gap: 14px; } .key { gap: 10px; font-size: 13.5px; } .strokes .key { display: grid; grid-template-columns: auto auto; gap: 1px 22px; } .cyl span { width: 30px; height: 30px; }
   .plot { gap: 10px; } #plot { flex: 1; min-width: 0; width: 0; } .plot .key { flex-direction: column; gap: 0; }
   #tabs button { padding: 0 14px; }
-  #card { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-height: 46%; background: var(--panel2); z-index: 3; }
+  #card { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-height: 62%; background: var(--panel2); z-index: 3; padding: 14px 20px 14px; }
+  body.carded #vTitle, body.carded #vText, body.carded #stats, body.carded .note { display: none !important; }
+  #cardText { margin-top: 8px; line-height: 1.5; } #cardFacts { margin-top: 10px; } #card .act { margin-top: 12px; }
   #cardTitle { font-size: 25px; } #cardFacts { grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline; } #cardFacts dd { margin: 0; }
   #marks b { font-size: 17px; } #marks span { font-size: 12px; } #marks .h { margin-top: 1px; } #marks .v { margin: -17px 0 0 6px; } #marks .a, #marks .t { margin-top: -39px; }
   #caption { right: 22px; bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 560px) and (min-width: 560px) { /* phone held sideways: words on the right, model on the left */
+  #marks .h b, #marks .h span { display: inline; } #marks .h span { margin-inline-start: 7px; } #marks .h { margin-top: 2px; }
+  body.carded #vTitle, body.carded #vText { display: block !important; } body.carded #stats { display: grid !important; }
   #about { top: calc(8px + env(safe-area-inset-top)); width: 216px; left: auto; right: calc(14px + env(safe-area-inset-right)); } #about h1 { font-size: 22px; } #about .sub, .note { display: none !important; }
   #about h2 { margin-top: 6px; font-size: 18px; } #vText { font-size: 13px; line-height: 1.38; margin-top: 3px; } #stats { margin-top: 6px; grid-auto-flow: row; justify-content: stretch; gap: 0; } #stats div { flex-direction: row; gap: 8px; } #stats dd { font-size: 15px; } #stats dt { font-size: 12.5px; }
   #card { left: calc(8px + env(safe-area-inset-left)); right: auto; width: 286px; top: 8px; bottom: 8px; max-height: none; padding: 14px 18px; }
