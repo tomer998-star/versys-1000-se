@@ -65,7 +65,7 @@ void shade(){
  if(uPass==2){if(vS.y<.005&&!out_)discard;float g=max(vS.y,out_?clamp(vT.w*2.-1.,0.,1.):0.)*vS.x;float nv=abs(dot(N,V));float f=pow(max(1.-nv,0.),2.4);o=vec4(vT.rgb*(f*.62+.018)*g,0.);if(sc)o.rgb+=uAcc*exp(-abs(sd)*160.)*.5;return;}
  if(out_)discard;
  if(vS.x<.996){float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+5.588238*mod(floor(uTime*60.),64.),vec2(.06711056,.00583715))));if(d>vS.x)discard;}
- if(vS.y>.005){float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+7.,vec2(.00583715,.06711056))));if(d<vS.y)discard;}
+ if(vS.y>.005){float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+7.+5.588238*mod(floor(uTime*60.)+31.,64.),vec2(.00583715,.06711056))));if(d<vS.y)discard;}
  vec3 A=mA.rgb;float ro=mA.a,me=mB.x,cc=mB.y,al=mB.z;float ao=clamp(mix(vA.x,vA.y,vS.w),0.,1.);float glow=0.;vec3 em=vec3(0.);
  if(bk&&kd!=14&&kd!=15){bool paint=cc>.55;if(paint||kd==1){A=vec3(.018,.019,.021);me=0.;ro=.62;cc=0.;}ao*=.62;}
  vec3 L=vL*1000.;
